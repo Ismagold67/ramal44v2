@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramal 44</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at center, #0e1612 0%, #060908 100%);
+        color: #f3ece0;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      #unity-container.unity-desktop {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .unity-desktop #unity-canvas {
+        display: block;
+        width: min(92vw, 1280px);
+        aspect-ratio: 16 / 9;
+        max-height: 84vh;
+        height: auto;
+        background: #050807;
+        border: 2px solid #8a6428;
+        border-radius: 4px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
+      }
+      #unity-loading-bar {
+        display: none;
+        text-align: center;
+        padding: 18px 26px;
+        background: rgba(10, 14, 11, 0.92);
+        border: 1.5px solid #8a6428;
+        border-radius: 4px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      }
+      #unity-logo {
+        display: none;
+      }
+      .ramal-load-title {
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 0.12em;
+        color: #f2b84b;
+        margin-bottom: 4px;
+      }
+      .ramal-load-sub {
+        font-size: 13px;
+        color: #d6ccba;
+        margin-bottom: 12px;
+      }
+      #unity-progress-bar-empty {
+        width: 240px;
+        height: 12px;
+        margin: 0 auto;
+        background: #120d08;
+        border: 1px solid #8a6428;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      #unity-progress-bar-full {
+        width: 0%;
+        height: 100%;
+        margin: 0;
+        background: linear-gradient(90deg, #b87c24, #f2b84b);
+        transition: width 0.12s ease-out;
+      }
+      #unity-footer {
+        width: 100%;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      #unity-logo-title-footer {
+        display: none;
+      }
+      .ramal-footer-left {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+      #unity-build-title {
+        float: none;
+        margin: 0;
+        line-height: 1.2;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 19px;
+        font-weight: bold;
+        letter-spacing: 0.06em;
+        color: #f2b84b;
+      }
+      .ramal-controls-hint {
+        font-size: 13px;
+        color: #b7ad9a;
+      }
+      #unity-fullscreen-button {
+        float: none;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(138, 100, 40, 0.75);
+        border-radius: 3px;
+        background-color: rgba(14, 10, 6, 0.85);
+        filter: sepia(0.35) saturate(1.15);
+      }
+      #unity-fullscreen-button:hover {
+        border-color: #f2b84b;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=1280 height=720 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div class="ramal-load-title">RAMAL 44</div>
+        <div class="ramal-load-sub">Entrando na mata...</div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div class="ramal-footer-left">
+          <div id="unity-build-title">Ramal 44</div>
+          <div class="ramal-controls-hint">WASD: andar • Shift: correr • Q: instinto • E: interagir • ESC: pausar</div>
+        </div>
+        <div id="unity-fullscreen-button" title="Tela cheia"></div>
+      </div>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: #8c231b; color: #f3ece0; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: #b87c24; color: #0b0907; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/ramal44-web.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/ramal44-web.data.unityweb",
+        frameworkUrl: buildUrl + "/ramal44-web.framework.js.unityweb",
+        codeUrl: buildUrl + "/ramal44-web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "ramal_44",
+        productVersion: "0.1",
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      }
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
