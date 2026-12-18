@@ -134,7 +134,7 @@
         <div id="unity-logo-title-footer"></div>
         <div class="ramal-footer-left">
           <div id="unity-build-title">Ramal 44</div>
-          <div class="ramal-controls-hint">WASD: andar • Shift: correr • Q: instinto • E: interagir • ESC: pausar</div>
+          <div class="ramal-controls-hint">WASD: andar • Shift: correr • Espaço: pular • Q: instinto • E: interagir • ESC: pausar</div>
         </div>
         <div id="unity-fullscreen-button" title="Tela cheia"></div>
       </div>
@@ -162,12 +162,13 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/ramal44-web.loader.js";
+      var buildVer = "?v=20261217-3";
+      var loaderUrl = buildUrl + "/ramal44-web.loader.js" + buildVer;
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/ramal44-web.data.unityweb",
-        frameworkUrl: buildUrl + "/ramal44-web.framework.js.unityweb",
-        codeUrl: buildUrl + "/ramal44-web.wasm.unityweb",
+        dataUrl: buildUrl + "/ramal44-web.data.unityweb" + buildVer,
+        frameworkUrl: buildUrl + "/ramal44-web.framework.js.unityweb" + buildVer,
+        codeUrl: buildUrl + "/ramal44-web.wasm.unityweb" + buildVer,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "ramal_44",
